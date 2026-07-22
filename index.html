@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travelio — Product Knowledge Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2330;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --green: #3fb950;
+  --green-dim: rgba(63,185,80,0.12);
+  --green-border: rgba(63,185,80,0.3);
+  --red: #f85149;
+  --red-dim: rgba(248,81,73,0.1);
+  --red-border: rgba(248,81,73,0.3);
+  --amber: #d29922;
+  --amber-dim: rgba(210,153,34,0.12);
+  --blue: #388bfd;
+  --blue-dim: rgba(56,139,253,0.12);
+  --teal: #39d353;
+  --accent: #f0883e;
+  --accent-dim: rgba(240,136,62,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* ---- HEADER ---- */
+.header {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.logo-badge {
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.2;
+}
+.header p { color: var(--text2); font-size: 15px; margin-top: 6px; }
+
+/* ---- LEADERBOARD ---- */
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 14px;
+}
+
+.scoreboard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+.scoreboard-header {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px 80px 80px;
+  gap: 0;
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+}
+.score-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px 80px 80px;
+  gap: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.15s;
+}
+.score-row:last-child { border-bottom: none; }
+.score-row:hover { background: rgba(255,255,255,0.03); }
+.score-row.empty { opacity: 0.4; }
+.rank { font-size: 13px; font-weight: 600; color: var(--text3); }
+.rank.gold { color: #d4a843; }
+.rank.silver { color: #9ba5b0; }
+.rank.bronze { color: #b06a4a; }
+.player-name { font-weight: 500; font-size: 14px; }
+.player-name input {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+  cursor: text;
+}
+.score-cell {
+  font-size: 13px;
+  text-align: center;
+  color: var(--text2);
+}
+.score-cell.highlight { color: var(--text); font-weight: 600; }
+.grade-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.grade-expert { background: rgba(63,185,80,0.15); color: #3fb950; }
+.grade-proficient { background: rgba(56,139,253,0.15); color: #388bfd; }
+.grade-developing { background: rgba(210,153,34,0.15); color: #d29922; }
+.grade-needs { background: rgba(248,81,73,0.1); color: #f85149; }
+.grade-pending { background: rgba(255,255,255,0.06); color: var(--text3); }
+
+/* ---- PRODUCT TABS ---- */
+.product-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.product-tab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.product-tab::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.product-tab.tab-furnished::before { background: #f0883e; }
+.product-tab.tab-semi::before { background: #388bfd; }
+.product-tab.tab-unfurnished::before { background: #39d353; }
+.product-tab.active { border-color: var(--border2); background: var(--surface2); }
+.product-tab.active::before { opacity: 1; }
+.product-tab:hover:not(.active) { border-color: var(--border2); }
+.tab-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.tab-furnished .tab-label { color: #f0883e; }
+.tab-semi .tab-label { color: #388bfd; }
+.tab-unfurnished .tab-label { color: #39d353; }
+.tab-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+.tab-progress { display: flex; align-items: center; gap: 8px; }
+.tab-progress-bar {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.tab-progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+.tab-furnished .tab-progress-fill { background: #f0883e; }
+.tab-semi .tab-progress-fill { background: #388bfd; }
+.tab-unfurnished .tab-progress-fill { background: #39d353; }
+.tab-progress-text { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+/* ---- QUIZ AREA ---- */
+.quiz-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.quiz-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+.quiz-product-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quiz-stats { display: flex; gap: 16px; }
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.stat-chip.c { background: var(--green-dim); color: var(--green); }
+.stat-chip.w { background: var(--red-dim); color: var(--red); }
+.stat-chip.s { background: rgba(255,255,255,0.05); color: var(--text3); }
+.stat-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.timer-display {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+  background: rgba(255,255,255,0.05);
+  padding: 4px 12px;
+  border-radius: 99px;
+}
+.timer-display.urgent { color: var(--red); background: var(--red-dim); }
+
+.progress-track {
+  height: 3px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%;
+  transition: width 0.3s, background 0.3s;
+}
+
+.question-area { padding: 32px 28px 24px; }
+.q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.q-num {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.q-difficulty {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.q-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  width: 100%;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--border2);
+  background: rgba(255,255,255,0.03);
+}
+.opt-key {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.07);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text3);
+  transition: all 0.15s;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.opt-text { flex: 1; }
+.opt.correct {
+  border-color: var(--green-border);
+  background: var(--green-dim);
+}
+.opt.correct .opt-key { background: var(--green); color: #0d1117; }
+.opt.wrong {
+  border-color: var(--red-border);
+  background: var(--red-dim);
+}
+.opt.wrong .opt-key { background: var(--red); color: white; }
+.opt.reveal { border-color: var(--green-border); background: var(--green-dim); }
+.opt.reveal .opt-key { background: var(--green); color: #0d1117; }
+.opt:disabled { cursor: default; }
+
+.feedback-box {
+  display: none;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.feedback-box.show { display: block; animation: fadeUp 0.2s ease; }
+.feedback-box.correct { background: var(--green-dim); border: 1px solid var(--green-border); color: #7ee787; }
+.feedback-box.wrong { background: var(--red-dim); border: 1px solid var(--red-border); color: #ffa198; }
+.feedback-icon { font-weight: 700; margin-right: 6px; }
+
+.quiz-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 28px 28px;
+}
+.btn {
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+}
+.btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.btn-primary:hover { background: rgba(230,237,243,0.9); }
+.btn-skip { font-size: 13px; color: var(--text3); }
+
+/* Q-map */
+.q-map {
+  padding: 20px 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.q-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text3);
+}
+.q-dot:hover { border-color: var(--border2); color: var(--text); }
+.q-dot.cur { border-color: var(--text2); color: var(--text); background: rgba(255,255,255,0.06); }
+.q-dot.ok { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+.q-dot.err { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+
+/* ---- RESULT ---- */
+.result-screen { display: none; padding: 0; }
+.result-hero {
+  padding: 48px 28px 36px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.result-pct {
+  font-family: 'DM Serif Display', serif;
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.result-grade-label {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.result-msg { font-size: 15px; color: var(--text2); max-width: 400px; margin: 0 auto; }
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+}
+.result-stat {
+  padding: 24px 20px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.result-stat:last-child { border-right: none; }
+.result-stat-val { font-size: 28px; font-weight: 600; margin-bottom: 4px; }
+.result-stat-lbl { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.result-actions {
+  padding: 24px 28px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---- START SCREEN ---- */
+.start-screen {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.start-screen h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+.start-screen p { color: var(--text2); font-size: 15px; margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto; }
+.start-form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.name-input {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 11px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  width: 260px;
+  transition: border-color 0.15s;
+}
+.name-input:focus { border-color: rgba(255,255,255,0.3); }
+.name-input::placeholder { color: var(--text3); }
+
+/* Product select */
+.product-select-grid { display: flex; flex-direction: column; gap: 10px; margin: 28px 0; text-align: left; }
+.product-select-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+}
+.product-select-item:hover { border-color: var(--border2); background: rgba(255,255,255,0.02); }
+.product-select-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--text); cursor: pointer; }
+.psi-info { flex: 1; }
+.psi-name { font-weight: 500; font-size: 14px; }
+.psi-detail { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.psi-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .scoreboard-header, .score-row { grid-template-columns: 32px 1fr 60px 60px; }
+  .sh-time, .sh-product, .sc-time, .sc-product { display: none; }
+  .product-tabs { grid-template-columns: 1fr; }
+  .result-stats { grid-template-columns: 1fr 1fr; }
+  .result-stats .result-stat:nth-child(2) { border-right: none; }
+  .result-stats .result-stat:nth-child(3) { border-top: 1px solid var(--border); }
+  .q-text { font-size: 18px; }
+}
+
+.all-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <span class="logo-badge">Travelio</span>
+    </div>
+    <h1>Product Knowledge Quiz</h1>
+    <p>Uji pemahaman team tentang Terms & Conditions — Furnished by Owner, Semi Furnished, dan Unfurnished.</p>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="start-screen" id="startScreen">
+    <h2>Siap mulai quiz?</h2>
+    <p>Masukkan nama kamu dan pilih produk yang ingin diuji. Setiap sesi akan tercatat di scoreboard.</p>
+    <div class="start-form">
+      <input class="name-input" type="text" id="playerName" placeholder="Nama kamu..." maxlength="30" />
+    </div>
+    <div class="product-select-grid">
+      <label class="product-select-item">
+        <input type="checkbox" id="chk-furnished" checked>
+        <span class="psi-dot" style="background:#f0883e"></span>
+        <div class="psi-info">
+          <div class="psi-name">Furnished by Owner</div>
+          <div class="psi-detail">50 soal · Harian, Bulanan, Tahunan</div>
+        </div>
+      </label>
+      <label class="product-select-item">
+        <input type="checkbox" id="chk-semi" checked>
+        <span class="psi-dot" style="background:#388bfd"></span>
+        <div class="psi-info">
+          <div class="psi-name">Semi Furnished</div>
+          <div class="psi-detail">50 soal · Bulanan, Tahunan</div>
+        </div>
+      </label>
+      <label class="product-select-item">
+        <input type="checkbox" id="chk-unfurnished" checked>
+        <span class="psi-dot" style="background:#39d353"></span>
+        <div class="psi-info">
+          <div class="psi-name">Unfurnished</div>
+          <div class="psi-detail">50 soal · Bulanan, Tahunan</div>
+        </div>
+      </label>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()" style="padding:12px 36px;font-size:15px;">Mulai Quiz</button>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div id="scoreboardSection" class="hidden">
+    <div class="section-title">Scoreboard</div>
+    <div class="scoreboard">
+      <div class="scoreboard-header">
+        <div>#</div>
+        <div>Nama</div>
+        <div class="sh-product" style="text-align:center">Produk</div>
+        <div style="text-align:center">Skor</div>
+        <div style="text-align:center">Benar</div>
+        <div style="text-align:center">Grade</div>
+      </div>
+      <div id="scoreRows"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT TABS -->
+  <div id="productTabsSection" class="hidden">
+    <div class="section-title">Pilih Produk</div>
+    <div class="product-tabs" id="productTabs"></div>
+  </div>
+
+  <!-- QUIZ CARD -->
+  <div class="quiz-container hidden" id="quizContainer">
+    <div class="quiz-top-bar">
+      <span class="quiz-product-label" id="quizProductLabel"></span>
+      <div class="quiz-stats">
+        <span class="stat-chip c"><span class="stat-dot"></span><span id="statC">0</span></span>
+        <span class="stat-chip w"><span class="stat-dot"></span><span id="statW">0</span></span>
+        <span class="stat-chip s"><span class="stat-dot"></span><span id="statS">50</span></span>
+      </div>
+      <span class="timer-display" id="timerDisplay">00:00</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="question-area" id="questionArea">
+      <div class="q-meta">
+        <span class="q-num" id="qNum"></span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsEl"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+
+    <div class="quiz-actions">
+      <button class="btn btn-skip" id="btnPrev" onclick="prevQ()">← Sebelumnya</button>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-skip" id="btnSkip" onclick="skipQ()">Lewati</button>
+        <button class="btn btn-primary hidden" id="btnNext" onclick="nextQ()">Berikutnya →</button>
+        <button class="btn btn-primary hidden" id="btnFinish" onclick="finishQuiz()">Lihat Hasil</button>
+      </div>
+    </div>
+
+    <div class="q-map" id="qMap"></div>
+
+    <!-- RESULT embedded -->
+    <div class="result-screen" id="resultScreen">
+      <div class="result-hero">
+        <div class="result-pct" id="resPct"></div>
+        <div class="result-grade-label" id="resGrade"></div>
+        <div class="result-msg" id="resMsg"></div>
+      </div>
+      <div class="result-stats" id="resStats"></div>
+      <div class="result-actions">
+        <button class="btn" onclick="reviewWrong()">Review Salah</button>
+        <button class="btn" onclick="retryQuiz()">Ulangi</button>
+        <button class="btn btn-primary" onclick="goHome()">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+const PRODUCTS = {
+  furnished: { label: "Furnished by Owner", color: "#f0883e", short: "FBO" },
+  semi: { label: "Semi Furnished", color: "#388bfd", short: "SF" },
+  unfurnished: { label: "Unfurnished", color: "#39d353", short: "UF" }
+};
+
+const QDB = {
+  furnished: [
+    {q:"Berapakah komisi Travelio untuk penyewaan harian pada kontrak eksklusif 12 bulan?",opts:["25%","27%","30%","20%"],ans:1,exp:"Kontrak eksklusif 12 bulan: komisi harian adalah 27%."},
+    {q:"Pada kontrak eksklusif 24 bulan, berapa komisi Travelio untuk sewa harian?",opts:["27%","20%","25%","30%"],ans:2,exp:"Kontrak 24 bulan: komisi harian turun menjadi 25%."},
+    {q:"Berapa komisi Travelio untuk penyewaan tahunan pada kontrak 12 maupun 24 bulan?",opts:["25%","20%","15%","10%"],ans:2,exp:"Komisi tahunan adalah 15% untuk kedua jenis kontrak."},
+    {q:"Berapa biaya registrasi awal untuk unit Furnished by Owner?",opts:["Rp 1.000.000","Rp 2.500.000","Rp 500.000","Rp 2.000.000"],ans:3,exp:"Biaya registrasi Furnished by Owner adalah Rp 2.000.000."},
+    {q:"Apakah biaya registrasi unit Furnished by Owner dapat dikembalikan?",opts:["Ya, jika dalam 3 bulan unit belum tersewa","Ya, sepenuhnya refundable","Tidak, non-refundable","Refundable sebagian 50%"],ans:2,exp:"Biaya registrasi bersifat non-refundable (1x selama bergabung di Travelio)."},
+    {q:"Pembayaran kepada owner dilakukan pada tanggal berapa setiap bulannya?",opts:["1–5","5–10","10–15","15–20"],ans:2,exp:"Pembayaran ke owner dilakukan setiap tanggal 10–15 bulan berikutnya."},
+    {q:"Dasar perhitungan pembayaran ke owner adalah berdasarkan tanggal apa?",opts:["Tanggal booking masuk","Tanggal check in tamu","Tanggal pembayaran tamu","Tanggal laporan dibuat"],ans:1,exp:"Berdasarkan tanggal check in tamu."},
+    {q:"Berapa banyak set kunci dan akses yang wajib disiapkan oleh owner?",opts:["Minimal 1 set","Minimal 2 set","Minimal 3 set","Minimal 4 set"],ans:1,exp:"Kunci dan akses minimal 2 set/unit."},
+    {q:"Berapa kuota penggunaan pribadi owner per tahun pada kontrak 12 bulan?",opts:["10 hari","18 hari","30 hari","5 hari"],ans:1,exp:"5% dari 365 hari = 18 hari dalam 1 tahun."},
+    {q:"Jika owner memilih kontrak 24 bulan, berapa hari kuota penggunaan pribadi?",opts:["18 hari","24 hari","30 hari","36 hari"],ans:3,exp:"Kontrak 24 bulan: jatah stay owner menjadi 36 hari."},
+    {q:"Periode manakah yang TIDAK dapat digunakan owner secara gratis untuk penggunaan pribadi?",opts:["Libur sekolah","Natal, Lebaran, dan Tahun Baru","Hari Kemerdekaan","Semua long weekend"],ans:1,exp:"Periode Natal, Lebaran, dan Tahun Baru tidak dapat digunakan secara free."},
+    {q:"Untuk tamu harian, apakah harga yang dipasarkan sudah termasuk service charge, listrik, dan air?",opts:["Belum, semua ditagihkan terpisah","Hanya termasuk service charge","Ya, sudah termasuk ketiganya","Hanya termasuk listrik dan air"],ans:2,exp:"Tamu harian: harga sudah termasuk service charge, listrik, dan air."},
+    {q:"Untuk tamu bulanan, apa saja yang sudah termasuk dalam harga sewa?",opts:["Hanya sewa unit saja","IPL/service charge sudah termasuk, listrik dan air belum","Listrik dan air sudah termasuk, IPL belum","Semuanya termasuk"],ans:1,exp:"Bulanan: sudah termasuk IPL/service charge, belum termasuk listrik dan air."},
+    {q:"Untuk tamu tahunan, siapa yang membayar IPL, listrik, dan air kepada Building Management?",opts:["Travelio","Owner","Tamu langsung","Dibagi antara owner dan tamu"],ans:2,exp:"Tamu tahunan membayar langsung kepada Building Management."},
+    {q:"Berapa batas perbaikan ringan yang langsung dilakukan Travelio dan dipotong dari laporan bulanan owner?",opts:["Di bawah Rp 500.000","Di bawah Rp 1.000.000","Di bawah Rp 2.000.000","Di bawah Rp 750.000"],ans:1,exp:"Perbaikan ringan di bawah Rp 1.000.000 langsung dilakukan Travelio."},
+    {q:"Siapa yang bertanggung jawab untuk perbaikan berat di atas Rp 1.000.000?",opts:["Travelio sepenuhnya","Owner atau vendor yang ditunjuk owner","Tamu yang menggunakan unit","Asuransi properti"],ans:1,exp:"Perbaikan berat di atas 1 juta dilakukan oleh owner atau vendor penunjukan owner."},
+    {q:"Apa yang dilakukan Travelio jika owner tidak merespons cepat terhadap perbaikan yang dibutuhkan?",opts:["Menunggu hingga owner merespons","Langsung memperbaiki tanpa konfirmasi","Relokasi tamu atau perbaikan sesuai pertimbangan lapangan","Membatalkan booking tamu"],ans:2,exp:"Travelio akan relokasi tamu atau melakukan perbaikan sesuai pertimbangan lapangan."},
+    {q:"Berapakah penalty dasar jika owner memutus kontrak sebelum berakhir?",opts:["Rp 500.000","Rp 2.000.000","Rp 1.000.000","Rp 1.500.000"],ans:2,exp:"Penalty dasar adalah Rp 1.000.000."},
+    {q:"Berapa tambahan penalty jika sudah ada pemesanan yang belum diselesaikan saat pemutusan kontrak?",opts:["100% dari nilai pemesanan","200% dari nilai pemesanan","150% dari nilai pemesanan","50% dari nilai pemesanan"],ans:2,exp:"150% dari pemesanan yang belum diselesaikan owner."},
+    {q:"Di mana owner dapat melihat laporan bulanan dan pemesanan?",opts:["Email bulanan dari Travelio","Liopartner Apps, menu Report","Website Travelio","WhatsApp dari admin Travelio"],ans:1,exp:"Dapat dicek di Liopartner Apps, menu Report."},
+    {q:"Berapa range premi asuransi per bulan untuk unit Furnished by Owner?",opts:["Rp 50.000–100.000","Rp 75.000–150.000","Rp 65.000–135.000","Rp 100.000–200.000"],ans:2,exp:"Premi asuransi starts from Rp 65.000–135.000/bulan."},
+    {q:"Bagaimana cara pembayaran premi asuransi untuk penyewaan tahunan dengan full payment?",opts:["Bulanan","Tahunan upfront 12 bulan","Setiap 6 bulan","Dibayar di akhir kontrak"],ans:1,exp:"Ditagihkan upfront 12 bulan jika mendapat penyewaan tahunan full payment."},
+    {q:"Berapa deductible asuransi per kejadian yang ditanggung oleh pemilik?",opts:["Rp 250.000","Rp 1.000.000","Rp 500.000","Rp 750.000"],ans:2,exp:"Deductible Rp 500.000/kejadian, ditanggung oleh pemilik."},
+    {q:"Apa saja 3 kriteria klaim Property All Risk?",opts:["Disengaja, Mendadak, Tidak Terduga","Kecelakaan (Accidental), Mendadak (Sudden), Tidak Terduga (Unforeseen)","Banjir, Kebakaran, Pencurian","Kerusakan, Kehilangan, Pencurian"],ans:1,exp:"Klaim Property All Risk: Accidental, Sudden, Unforeseen."},
+    {q:"Apakah klaim asuransi bisa dilakukan untuk kerusakan akibat pemakaian normal/penyusutan usia barang?",opts:["Ya, selalu bisa diklaim","Ya, jika nilainya di atas Rp 1 juta","Tidak, tidak bisa diklaim","Bisa, tapi hanya 50% coverage"],ans:2,exp:"Klaim tidak dapat dilakukan jika bersifat pemakaian normal/penyusutan usia barang."},
+    {q:"Apa yang dimaksud dengan Dynamic Pricing Yes pada Furnished by Owner?",opts:["Owner menentukan harga terendah sendiri","Harga selalu tetap sepanjang tahun","Travelio mengatur harga secara dinamis berdasarkan traffic, occupancy, dan musim","Harga ditentukan oleh pasar kompetitor"],ans:2,exp:"Dynamic Pricing Yes: Travelio mengatur harga/voucher secara dinamis berdasarkan clicks, occupancy, seasonal period."},
+    {q:"Pada Dynamic Pricing No, apakah Travelio masih bisa melakukan mark up harga?",opts:["Tidak, harga harus tetap sesuai owner","Ya, saat occupancy tinggi atau seasonal period","Hanya boleh mark up maksimal 5%","Hanya dengan persetujuan owner tertulis"],ans:1,exp:"Travelio tetap dapat mark up harga saat occupancy tinggi atau seasonal period."},
+    {q:"Berapa batas maksimum perhitungan harga Yearly terhadap harga Monthly?",opts:["8x harga monthly","10x harga monthly","12x harga monthly","15x harga monthly"],ans:1,exp:"Harga Yearly tidak dapat melebihi 10x harga Monthly."},
+    {q:"Apa manfaat terkait linen yang didapat owner dari biaya registrasi?",opts:["Linen dibeli oleh owner dengan diskon","Peminjaman linen kamar dan kamar mandi","Owner menyewa linen dengan harga khusus","Tidak ada benefit linen"],ans:1,exp:"Benefit registrasi termasuk peminjaman linen kamar dan kamar mandi (Sprei, Bed Cover, Sarung Bantal, Keset Kaki, Handuk)."},
+    {q:"Apa benefit gratis terkait dokumentasi unit yang termasuk dalam biaya registrasi?",opts:["Video drone unit","Free photoshoot view 360 derajat","Foto profesional 10 foto","Listing di semua platform berbayar"],ans:1,exp:"Benefit termasuk free photoshoot view 360 derajat."},
+    {q:"Dokumen apa yang wajib disiapkan owner perorangan?",opts:["NPWP dan SIUP","Copy KTP owner","Akta pendirian perusahaan","Surat izin usaha"],ans:1,exp:"Owner perorangan wajib menyiapkan Copy KTP owner."},
+    {q:"Surat Kuasa Operasional bermaterai harus disiapkan sebanyak berapa eksemplar?",opts:["1 pcs","2 pcs","3 pcs","5 pcs"],ans:2,exp:"Surat Kuasa Operasional bermaterai 3 pcs."},
+    {q:"Jika tamu melakukan early check out, apa yang diterima owner?",opts:["Tidak mendapat kompensasi apapun","Deposit jaminan sewa dan unit setelah dikurangi biaya perbaikan, IPL, komisi Travelio, dan PPn","Penuh dari total nilai sewa tersisa","Hanya deposit jaminan unit saja"],ans:1,exp:"Owner mendapat deposit setelah dikurangi perbaikan, IPL, komisi Travelio, dan PPn."},
+    {q:"Platform apa saja yang termasuk dalam pemasaran online Travelio?",opts:["Hanya website Travelio saja","Traveloka, Agoda, Airbnb, dll","Hanya Agoda dan Booking.com","Hanya platform milik Travelio"],ans:1,exp:"Pemasaran online termasuk Traveloka, Agoda, Airbnb, dll."},
+    {q:"Siapa yang menanggung biaya penggantian barang-barang habis pakai sesuai standar Travelio?",opts:["Owner sepenuhnya","Dibagi 50-50 antara owner dan Travelio","Travelio","Asuransi"],ans:2,exp:"Travelio menanggung biaya kerusakan/penggantian barang habis pakai sesuai standar Travelio."},
+    {q:"Remote TV & AC (universal) termasuk dalam barang habis pakai tanggung jawab Travelio?",opts:["Ya, termasuk","Tidak, tanggung jawab owner","Hanya remote AC saja","Hanya jika rusak akibat tamu"],ans:0,exp:"Remote TV & AC (universal) termasuk dalam daftar barang habis pakai tanggung jawab Travelio."},
+    {q:"Apa saja yang termasuk dalam amenities dari biaya registrasi?",opts:["Handuk, sabun, dan sampo saja","Shampoo, sabun, shower cap, sikat gigi, dan pasta gigi","Hanya perlengkapan mandi","Makanan dan minuman selamat datang"],ans:1,exp:"Amenities: shampoo, sabun, shower cap, sikat gigi, dan pasta gigi."},
+    {q:"Apa yang terjadi jika owner tidak rutin membayar kepada Building Management atau internet vendor?",opts:["Tidak ada konsekuensi","Unit dikeluarkan dari listing","Kena penalty 3 malam","Kontrak otomatis batal"],ans:2,exp:"Jika tidak rutin membayar, owner bisa terkena penalty 3 malam."},
+    {q:"Untuk owner yang berbentuk PT, dokumen apa yang wajib disiapkan?",opts:["KTP direktur","NPWP","Akta pendirian dan NPWP","SIUP"],ans:1,exp:"Owner PT wajib menyiapkan NPWP."},
+    {q:"Pest control/pengendalian hama menjadi tanggung jawab siapa pada Furnished by Owner?",opts:["Owner","Tamu","Travelio","Building Management"],ans:2,exp:"Pest control termasuk dalam jasa layanan tanggung jawab Travelio."},
+    {q:"Servis apa yang termasuk dalam paket Furnished by Owner terkait linen?",opts:["Owner mencuci sendiri linen","Pembersihan unit dan laundry linen ditangani Travelio","Tamu bertanggung jawab atas laundry","Tidak ada laundry linen"],ans:1,exp:"Pembersihan Unit & Laundry Linen termasuk dalam layanan Travelio."},
+    {q:"Teko listrik termasuk dalam kategori barang habis pakai mana pada Furnished by Owner?",opts:["Hanya Peralatan Dapur","Hanya Peralatan Elektronik","Keduanya: Peralatan Elektronik dan Peralatan Dapur","Peralatan Makan/Minum"],ans:2,exp:"Teko Listrik masuk dalam kategori Peralatan Elektronik DAN Peralatan Dapur."},
+    {q:"Penanak nasi termasuk dalam daftar barang habis pakai tanggung jawab Travelio?",opts:["Ya","Tidak","Hanya jika rusak karena tamu","Hanya untuk unit premium"],ans:0,exp:"Penanak nasi termasuk dalam daftar barang habis pakai Travelio."},
+    {q:"Pada kontrak 12 bulan, berapa komisi Travelio untuk penyewaan bulanan?",opts:["20% atau minimal Rp 300.000","25% atau minimal Rp 500.000","27% atau minimal Rp 500.000","15%"],ans:1,exp:"Kontrak 12 bulan: Bulanan 25% atau minimal Rp 500.000, mana yang lebih besar."},
+    {q:"Jika tamu memilih harga tahunan dengan cicilan, apa yang terjadi pada pembayaran ke owner?",opts:["Owner hanya mendapat pembayaran di awal","Owner mendapat installment fee tambahan di cicilan ke-2 hingga terakhir","Owner tidak mendapat tambahan apapun","Owner mendapat semua pembayaran di muka"],ans:1,exp:"Owner mendapat installment fee tambahan di installment ke-2 sampai terakhir."},
+    {q:"Cuci sofa dan ranjang termasuk dalam jasa layanan tanggung jawab Travelio?",opts:["Ya","Tidak","Hanya cuci ranjang saja","Hanya jika diminta owner"],ans:0,exp:"Cuci sofa dan ranjang termasuk dalam jasa layanan tanggung jawab Travelio."},
+    {q:"Setelah booking terbayar, di menu mana owner dapat melihatnya di Liopartner Apps?",opts:["Menu Dashboard","Menu Report","Menu Booking","Menu Unit"],ans:2,exp:"Pemesanan yang sudah terbayar akan terecord di menu Booking."},
+    {q:"Apakah Travelio melayani penyewaan harian pada produk Furnished by Owner?",opts:["Tidak, hanya bulanan dan tahunan","Ya, harian termasuk dalam layanan","Hanya di kota tertentu","Hanya jika owner meminta"],ans:1,exp:"Furnished by Owner melayani sewa harian, bulanan, dan tahunan."},
+    {q:"Apa yang dimaksud dengan General Cleaning sebagai benefit biaya registrasi?",opts:["Pembersihan harian oleh Travelio","Pembersihan unit secara menyeluruh di awal bergabung","Laundry mingguan","Pembersihan AC gratis"],ans:1,exp:"General Cleaning adalah pembersihan unit secara menyeluruh sebagai benefit registrasi."},
+    {q:"Dokumen kepemilikan unit apa yang harus disiapkan owner Furnished by Owner?",opts:["Hanya KTP saja","Copy PPJB/AJB/sertifikat unit","Surat dari RT/RW","IMB bangunan"],ans:1,exp:"Owner wajib menyiapkan copy PPJB/AJB/sertifikat unit."},
+  ],
+  semi: [
+    {q:"Berapa lama durasi kontrak eksklusif untuk produk Semi Furnished?",opts:["12 bulan","18 bulan","24 bulan","36 bulan"],ans:2,exp:"Kontrak Semi Furnished adalah eksklusif 24 bulan."},
+    {q:"Berapa komisi Travelio untuk penyewaan bulanan pada produk Semi Furnished?",opts:["20% atau minimal Rp 300.000","15%","25% atau minimal Rp 500.000","30%"],ans:2,exp:"Komisi bulanan Semi Furnished: 25% atau minimal Rp 500.000, mana yang lebih besar."},
+    {q:"Berapa komisi Travelio untuk penyewaan tahunan pada produk Semi Furnished?",opts:["20%","15%","10%","25%"],ans:1,exp:"Komisi tahunan Semi Furnished: 15%."},
+    {q:"Berapa biaya registrasi untuk unit Semi Furnished?",opts:["Rp 1.500.000","Rp 2.000.000","Rp 2.500.000","Rp 3.000.000"],ans:2,exp:"Biaya registrasi Semi Furnished adalah Rp 2.500.000."},
+    {q:"Berapa batas waktu serah terima unit setelah biaya registrasi Semi Furnished diterima?",opts:["6 bulan","1 tahun","2 tahun","18 bulan"],ans:1,exp:"Batas waktu serah terima unit adalah 1 tahun dari biaya registrasi diterima."},
+    {q:"Apa yang terjadi jika serah terima unit melebihi batas waktu yang ditentukan?",opts:["Biaya registrasi dikembalikan 50%","Biaya registrasi hangus","Kontrak otomatis diperpanjang","Diberikan kesempatan 3 bulan tambahan"],ans:1,exp:"Jika melebihi batas waktu, biaya registrasi hangus."},
+    {q:"Apakah produk Semi Furnished melayani penyewaan harian?",opts:["Ya, termasuk harian","Tidak, hanya bulanan dan tahunan","Hanya di kota tertentu","Ya, jika unit memenuhi standar"],ans:1,exp:"Semi Furnished hanya untuk sewa bulanan dan tahunan, tidak ada harian."},
+    {q:"Bagaimana kondisi unit yang harus disiapkan owner pada produk Semi Furnished?",opts:["Lengkap dengan semua furniture dan elektronik","Bersih dan layak huni tanpa major defect, tanpa standarisasi elektronik/furniture","Kosong tanpa apapun","Termasuk semua peralatan makan dan masak"],ans:1,exp:"Unit diserahkan as is: bersih dan layak huni tanpa major defect, tanpa standarisasi elektronik dan furniture."},
+    {q:"Barang apa saja yang wajib DIKELUARKAN dari unit Semi Furnished sebelum diserahkan ke Travelio?",opts:["Furniture besar dan elektronik","Kelengkapan makan, masak, bantal, aksesoris, dan barang kecil lainnya","Hanya barang elektronik kecil","Semua barang tanpa kecuali"],ans:1,exp:"Kelengkapan makan, masak, bantal, aksesoris, dan barang kecil wajib dikeluarkan."},
+    {q:"Apa yang boleh tetap ada di dalam unit Semi Furnished?",opts:["Semua jenis barang","Hanya barang besar dan elektronik saja","Hanya peralatan dapur","Tidak ada barang yang boleh ada"],ans:1,exp:"Hanya boleh ada barang-barang besar dan elektronik saja."},
+    {q:"Berapa kuota penggunaan pribadi owner pada produk Semi Furnished selama 24 bulan?",opts:["18 hari","24 hari","30 hari","36 hari"],ans:3,exp:"5% selama 24 bulan = 36 hari."},
+    {q:"Apakah pada periode Natal, Lebaran, dan Tahun Baru owner Semi Furnished bisa menggunakan unit secara gratis?",opts:["Ya, bebas kapan saja","Tidak, periode tersebut tidak dapat digunakan secara free","Ya, jika unit kosong","Hanya 3 hari di masing-masing periode"],ans:1,exp:"Periode Natal, Lebaran, dan Tahun Baru tidak dapat digunakan secara free."},
+    {q:"Untuk tamu tahunan Semi Furnished, siapa yang membayar IPL, listrik, dan air?",opts:["Travelio","Owner membayar dulu lalu di-reimburse","Tamu langsung ke Building Management","Dibagi antara owner dan Travelio"],ans:2,exp:"Tamu tahunan membayar IPL, listrik, dan air langsung ke Building Management."},
+    {q:"Apa yang harus dilakukan owner untuk tamu bulanan terkait tagihan listrik dan air Semi Furnished?",opts:["Tidak perlu melakukan apapun","Owner membayar dulu ke Building Management dan upload invoice di Liopartner apps","Travelio yang membayar langsung","Tamu yang membayar langsung ke owner"],ans:1,exp:"Owner membayar dulu ke Building Management dan upload invoice di Liopartner apps, Travelio menagih ke tenant."},
+    {q:"Bagaimana premi asuransi ditagihkan pada produk Semi Furnished (kondisi normal)?",opts:["Langsung 24 bulan upfront","Ditagihkan per bulan setelah mendapat pemesanan pertama","Dibayar di awal sebelum unit live","Gratis untuk 6 bulan pertama"],ans:1,exp:"Premi ditagihkan per bulan setelah mendapat pemesanan pertama."},
+    {q:"Berapa range premi asuransi bulanan untuk produk Semi Furnished?",opts:["Rp 50.000–100.000","Rp 65.000–135.000","Rp 100.000–200.000","Rp 75.000–150.000"],ans:1,exp:"Premi starts from Rp 65.000–135.000/bulan."},
+    {q:"Asuransi Semi Furnished mencakup apa saja?",opts:["Hanya kebakaran","Property All Risk dan Public Liability","Hanya theft/pencurian","Hanya kerusakan karena banjir"],ans:1,exp:"Cover Property All Risk dan Public Liability."},
+    {q:"Pada Dynamic Pricing Yes untuk Semi Furnished, faktor apa saja yang mempengaruhi harga?",opts:["Hanya musim saja","Clicks/Traffic, Occupancy, Seasonal Period, fasilitas unit, looks score","Hanya kompetitor saja","Hanya occupancy"],ans:1,exp:"Faktor Dynamic Pricing Yes: Clicks/Traffic, Occupancy, Seasonal Period, Fasilitas unit, Looks score."},
+    {q:"Jika menggunakan Dynamic Pricing Yes, berapa perkiraan pengurangan harga dari base furnish rate?",opts:["1%–5%","6%–20%","10%–30%","5%–15%"],ans:1,exp:"Dengan Dynamic Pricing Yes akan ada pengurangan dari kisaran 6%–20% dari harga base furnish rate."},
+    {q:"Apa yang dimaksud dengan 'Wear and Tear' pada produk Semi Furnished?",opts:["Kerusakan akibat tamu yang nakal","Kerusakan normal karena pemakaian yang menjadi tanggung jawab Travelio","Kerusakan akibat bencana alam","Kerusakan struktural unit"],ans:1,exp:"Wear and Tear adalah kerusakan normal akibat pemakaian yang menjadi tanggung jawab Travelio."},
+    {q:"Perbaikan ringan di bawah Rp 1.000.000 pada Semi Furnished menjadi tanggung jawab siapa?",opts:["Owner membayar langsung","Travelio dan dipotong dari laporan bulanan owner","Dibagi 50-50","Tamu yang merusak"],ans:1,exp:"Perbaikan ringan di bawah Rp 1.000.000 dilakukan Travelio dan dipotong dari laporan bulanan owner."},
+    {q:"Perbaikan berat di atas Rp 1.000.000 pada Semi Furnished dilakukan oleh siapa?",opts:["Travelio secara otomatis","Owner atau vendor owner; Travelio butuh persetujuan owner terlebih dahulu","Tamu yang menyewa","Asuransi"],ans:1,exp:"Perbaikan berat dilakukan owner/vendor owner, atau Travelio setelah mendapat persetujuan owner."},
+    {q:"Berapa penalty jika owner Semi Furnished memutus kontrak sebelum berakhir?",opts:["Rp 500.000","Rp 2.000.000","Rp 1.000.000","Rp 1.500.000"],ans:2,exp:"Penalty Rp 1.000.000 plus 150% dari pemesanan yang belum diselesaikan jika ada."},
+    {q:"Apakah cuci AC termasuk dalam tanggung jawab Travelio untuk Semi Furnished?",opts:["Ya, termasuk pengisian freon","Ya, cuci AC tapi tidak termasuk pengisian freon, penggantian spare parts, atau pekerjaan jalur pipa","Tidak, menjadi tanggung jawab owner","Hanya jika AC milik Travelio"],ans:1,exp:"Cuci AC termasuk tanggung jawab Travelio, tapi tidak termasuk pengisian freon, penggantian spare parts, atau pencucian jalur pembuangan pipa."},
+    {q:"Jasa cuci sofa dan ranjang pada Semi Furnished berlaku dengan syarat apa?",opts:["Selalu berlaku tanpa syarat","Berlaku jika Pemilik Unit menyediakan sofa dan ranjang","Hanya jika tamu meminta","Hanya untuk unit di atas 2BR"],ans:1,exp:"Cuci sofa dan ranjang berlaku apabila Pemilik Unit menyediakan sofa dan ranjang."},
+    {q:"Isi ulang gas pada Semi Furnished menjadi tanggung jawab Travelio dengan syarat apa?",opts:["Selalu ditanggung Travelio","Berlaku jika Pemilik Unit menyediakan tabung gas","Tidak pernah ditanggung Travelio","Hanya jika tamu bulanan"],ans:1,exp:"Isi ulang gas berlaku apabila Pemilik Unit menyediakan tabung gas."},
+    {q:"Kapan premi asuransi Semi Furnished ditagihkan upfront 12 bulan?",opts:["Selalu upfront di awal bergabung","Jika mendapat penyewaan tahunan yang dibayar full payment","Setiap perpanjangan kontrak","Tidak pernah upfront"],ans:1,exp:"Premi asuransi ditagihkan upfront 12 bulan jika mendapat penyewaan tahunan yang dibayar full payment."},
+    {q:"Bohlam lampu termasuk dalam daftar wear and tear tanggung jawab Travelio pada Semi Furnished?",opts:["Ya","Tidak","Hanya jenis tertentu","Hanya jika ada tamu"],ans:0,exp:"Bohlam Lampu termasuk dalam daftar peralatan elektronik wear and tear tanggung jawab Travelio."},
+    {q:"Dokumen apa yang wajib disiapkan owner Semi Furnished terkait tagihan utilitas?",opts:["Invoice listrik 6 bulan terakhir","Copy invoice IPL Listrik Air terbaru","Rekening koran pembayaran listrik","Tidak diperlukan dokumen utilitas"],ans:1,exp:"Owner wajib menyiapkan copy invoice IPL Listrik Air terbaru."},
+    {q:"Jika ada item kecil yang masih tertinggal di unit Semi Furnished saat serah terima, apa yang terjadi?",opts:["Travelio menyimpannya untuk owner","Item kecil tidak akan dimasukkan ke dalam inventory unit","Item dikembalikan ke owner","Travelio membuangnya"],ans:1,exp:"Jika masih ada item-item kecil, tidak akan dimasukkan ke dalam inventory unit."},
+    {q:"Alat kebersihan apa yang wajib tersedia di unit Semi Furnished?",opts:["Tidak ada persyaratan khusus","Satu set alat kebersihan wajib tersedia","Minimal 2 set alat kebersihan","Alat kebersihan elektronik"],ans:1,exp:"Wajib tersedia satu set alat kebersihan."},
+    {q:"Apakah Travelio melakukan general cleaning sebagai benefit registrasi Semi Furnished?",opts:["Ya, pembersihan unit secara menyeluruh","Tidak termasuk dalam Semi Furnished","Hanya pembersihan ringan","Tergantung kondisi unit"],ans:0,exp:"General Cleaning (pembersihan unit secara menyeluruh) termasuk dalam benefit biaya registrasi."},
+    {q:"Sikat toilet termasuk dalam daftar alat kebersihan wear and tear Semi Furnished?",opts:["Ya","Tidak","Hanya jika rusak karena tamu","Hanya untuk unit dengan 2 kamar mandi"],ans:0,exp:"Sikat toilet termasuk dalam daftar alat-alat kebersihan wear and tear Travelio."},
+    {q:"Harga sewa tahunan Semi Furnished tidak dapat melebihi berapa kali harga monthly?",opts:["8x","12x","15x","10x"],ans:3,exp:"Harga Yearly tidak dapat melebihi 10x harga Monthly."},
+    {q:"Kanebo termasuk dalam daftar wear and tear Semi Furnished tanggung jawab Travelio?",opts:["Ya","Tidak","Hanya merek tertentu","Hanya jika memang disediakan owner"],ans:0,exp:"Kanebo termasuk dalam daftar alat-alat kebersihan wear and tear Travelio."},
+    {q:"Pembayaran ke owner untuk Semi Furnished dilakukan kapan?",opts:["Setiap awal bulan tanggal 1–5","Setiap tanggal 10–15 bulan berikutnya","Setiap akhir bulan","Sesuai permintaan owner"],ans:1,exp:"Payment ke owner dilakukan setiap tanggal 10–15 di bulan berikutnya berdasarkan tanggal check in tamu."},
+    {q:"Kabel rol termasuk dalam kategori apa pada daftar wear and tear Semi Furnished?",opts:["Alat kebersihan","Peralatan elektronik","Peralatan rumah tangga","Jasa layanan"],ans:1,exp:"Kabel Rol termasuk dalam kategori Peralatan Elektronik."},
+    {q:"Pest control/pengendalian hama termasuk tanggung jawab Travelio pada Semi Furnished?",opts:["Ya","Tidak, tanggung jawab owner","Tanggung jawab tamu","Hanya jika hama besar"],ans:0,exp:"Pest Control/Pengendalian Hama termasuk dalam jasa layanan tanggung jawab Travelio."},
+    {q:"Remote TV & AC universal berlaku sebagai wear and tear Semi Furnished dengan syarat apa?",opts:["Selalu berlaku tanpa syarat","Berlaku jika disediakan oleh Pemilik Unit","Tidak termasuk wear and tear","Hanya remote AC"],ans:1,exp:"Remote TV & AC (universal) berlaku jika disediakan oleh Pemilik Unit."},
+    {q:"Squeegee (alat pembersih kaca) termasuk dalam daftar wear and tear Travelio Semi Furnished?",opts:["Ya","Tidak","Hanya untuk unit dengan jendela besar","Hanya jika diminta tamu"],ans:0,exp:"Squeegee termasuk dalam daftar alat-alat kebersihan wear and tear Travelio."},
+    {q:"Berapa surat kuasa operasional bermaterai yang harus disiapkan owner Semi Furnished?",opts:["1 pcs","2 pcs","3 pcs","5 pcs"],ans:2,exp:"Surat Kuasa Operasional bermaterai 3 pcs."},
+    {q:"Apa yang terjadi jika pemilik Semi Furnished tidak merespons perbaikan yang membutuhkan respons owner?",opts:["Travelio menunggu hingga owner merespons","Travelio relokasi tamu atau perbaikan sesuai pertimbangan lapangan","Tamu dipersilakan pindah sendiri","Booking dibatalkan"],ans:1,exp:"Travelio akan relokasi tamu atau melakukan perbaikan sesuai pertimbangan lapangan."},
+    {q:"Layanan apa yang TIDAK ada pada Semi Furnished dibanding Furnished by Owner?",opts:["Check in & check out","Pemasaran offline dan online","Penyewaan harian","Penanganan pembayaran dan keluhan"],ans:2,exp:"Semi Furnished hanya melayani sewa bulanan dan tahunan, tidak ada sewa harian."},
+    {q:"Berapa deductible asuransi per kejadian pada Semi Furnished yang ditanggung pemilik?",opts:["Rp 250.000","Rp 500.000","Rp 1.000.000","Rp 750.000"],ans:1,exp:"Deductible Rp 500.000/kejadian, ditanggung oleh pemilik."},
+    {q:"Apakah biaya registrasi Semi Furnished Rp 2.500.000 bersifat refundable?",opts:["Ya, jika unit belum tersewa dalam 6 bulan","Ya, sepenuhnya refundable","Tidak, non-refundable","Refundable jika kontrak diputus"],ans:2,exp:"Biaya registrasi bersifat non-refundable."},
+    {q:"Pada booking tahunan dengan metode installment, kapan owner mendapat installment fee tambahan?",opts:["Owner mendapat semua di awal","Di cicilan ke-2 hingga terakhir","Travelio membayar penuh ke owner dulu","Tidak ada installment fee tambahan"],ans:1,exp:"Owner mendapat installment fee tambahan di cicilan ke-2 sampai terakhir."},
+    {q:"Travelio melakukan pemasaran Semi Furnished ke channel mana?",opts:["Hanya platform Travelio saja","Offline & Online ke berbagai channel","Hanya Airbnb dan Traveloka","Hanya platform internasional"],ans:1,exp:"Travelio melakukan pemasaran offline dan online ke berbagai channel."},
+    {q:"Berapa penalty 150% yang berlaku saat pemutusan kontrak Semi Furnished?",opts:["150% dari biaya registrasi","150% dari komisi Travelio yang tersisa","150% dari total pemesanan yang belum diselesaikan","150% dari harga sewa bulanan"],ans:2,exp:"150% dari pemesanan yang belum diselesaikan pemilik jika ada."},
+    {q:"Apakah teko listrik yang disediakan owner termasuk dalam daftar wear and tear Semi Furnished?",opts:["Ya","Tidak","Hanya jika rusak bukan karena tamu","Tergantung merek"],ans:0,exp:"Teko Listrik termasuk dalam daftar peralatan elektronik wear and tear Travelio (berlaku jika disediakan Pemilik Unit)."},
+    {q:"Berapa jumlah set kunci yang wajib disiapkan owner Semi Furnished?",opts:["1 set","2 set","3 set","Tidak ada ketentuan"],ans:1,exp:"Kunci dan akses minimal 2 set/unit."},
+    {q:"Jika owner Semi Furnished tidak rutin membayar ke Building Management, apa konsekuensinya?",opts:["Penalty 3 malam","Penalty Rp 500.000","Kontrak dibatalkan","Tidak ada konsekuensi"],ans:0,exp:"Jika tidak rutin membayar ke Building Management, owner bisa terkena penalty 3 malam."},
+  ],
+  unfurnished: [
+    {q:"Berapa lama durasi kontrak kerjasama untuk produk Unfurnished?",opts:["12 bulan","18 bulan","24 bulan","36 bulan"],ans:1,exp:"Durasi kontrak Unfurnished adalah 18 bulan."},
+    {q:"Berapa persentase sharing komisi untuk unit Unfurnished?",opts:["70% owner, 30% Travelio","85% owner, 15% Travelio","80% owner, 20% Travelio","90% owner, 10% Travelio"],ans:1,exp:"Komisi Unfurnished: 85% untuk owner, 15% untuk Travelio."},
+    {q:"Di kota mana unit Unfurnished WAJIB dilengkapi dengan AC?",opts:["Jakarta dan Surabaya","Bandung dan Yogyakarta","Cikarang dan Karawang","Bekasi dan Tangerang"],ans:2,exp:"Khusus Cikarang dan Karawang, unit wajib dilengkapi dengan AC."},
+    {q:"Berapa processing fee awal untuk produk Unfurnished?",opts:["Rp 1.000.000","Rp 2.000.000","Rp 200.000","Rp 500.000"],ans:3,exp:"Processing fee awal Unfurnished adalah Rp 500.000 (non-refundable)."},
+    {q:"Apa saja yang sudah termasuk dalam processing fee Unfurnished?",opts:["Free photoshoot dan laundry linen","Free photoshoot 360 derajat dan distribusi ke channel Travelio network","Amenities dan general cleaning","Semua benefit termasuk linen"],ans:1,exp:"Processing fee mencakup free photoshoot 360 derajat dan distribusi ke beberapa channel Travelio network (OLX, Rumah123, dll)."},
+    {q:"Berapa nominal asuransi Third Party Liability untuk produk Unfurnished per tahun?",opts:["Rp 100.000","Rp 500.000","Rp 200.000","Rp 1.000.000"],ans:2,exp:"Third Party Liability Rp 200.000/tahun."},
+    {q:"Berapa nominal pertanggungan asuransi Third Party Liability Unfurnished?",opts:["Rp 500.000","Rp 2.000.000","Rp 1.000.000","Rp 5.000.000"],ans:2,exp:"Nominal pertanggungan Third Party Liability adalah Rp 1 Miliar."},
+    {q:"Kapan premi asuransi Unfurnished di-autodebet?",opts:["Saat tanda tangan kontrak","Saat unit sudah tersewa","Setiap bulan tanggal 1","Saat unit live di platform"],ans:1,exp:"Premi asuransi akan di-autodebet jika unit sudah tersewa."},
+    {q:"Apakah produk Unfurnished melayani penyewaan harian?",opts:["Ya, termasuk harian","Tidak, hanya bulanan dan tahunan","Hanya di kota tertentu","Tergantung keputusan owner"],ans:1,exp:"Unfurnished hanya untuk sewa bulanan dan tahunan, tidak ada harian."},
+    {q:"Penalty apa yang dikenakan jika owner Unfurnished memutus kontrak tanpa ada booking berjalan?",opts:["Rp 500.000","Rp 2.000.000","Rp 1.000.000","Tidak ada penalty"],ans:2,exp:"Penalty Rp 1.000.000 jika tidak ada booking berjalan."},
+    {q:"Jika ada booking berjalan saat pemutusan kontrak Unfurnished, berapa total penalty?",opts:["Hanya Rp 1.000.000","Rp 1.000.000 + 150% dari total biaya sewa yang sudah di-booking","Hanya 150% dari sisa booking","Rp 2.000.000 flat"],ans:1,exp:"Rp 1.000.000 ditambah 150% dari total biaya sewa jika sudah ada booking yang masuk."},
+    {q:"Kapan owner Unfurnished bisa memutus kerjasama TANPA penalty?",opts:["Kapan saja selama 18 bulan","Hanya di bulan pertama","Jika dalam 6 bulan pertama unit tidak tersewa dan tidak ada future booking","Setelah 12 bulan berjalan"],ans:2,exp:"Jika dalam 6 bulan pertama masa kontrak unit tidak tersewa, owner dapat memutus tanpa penalti, dengan catatan tidak ada future booking."},
+    {q:"Perbaikan ringan di bawah Rp 1.000.000 pada Unfurnished ditangani oleh siapa?",opts:["Owner membayar langsung ke vendor","Travelio, dipotong dari laporan bulanan owner","Tamu yang merusak","Dibagi antara Travelio dan owner"],ans:1,exp:"Perbaikan ringan di bawah Rp 1.000.000 langsung dilakukan Travelio dan dipotong dari laporan bulanan owner."},
+    {q:"Perbaikan berat di atas Rp 1.000.000 pada Unfurnished siapa yang bertanggung jawab?",opts:["Travelio sepenuhnya","Owner atau vendor penunjukan owner; Travelio butuh persetujuan owner","Tamu","Asuransi"],ans:1,exp:"Owner atau vendor penunjukan owner. Jika Travelio yang melakukan, perlu persetujuan owner terlebih dahulu."},
+    {q:"Untuk tamu bulanan Unfurnished, apa saja yang termasuk dalam harga sewa?",opts:["Semuanya termasuk","IPL/service charge termasuk, listrik dan air belum termasuk","Hanya sewa unit saja","Listrik dan air termasuk, IPL belum"],ans:1,exp:"Harga bulanan sudah termasuk IPL/service charge, belum termasuk listrik dan air pemakaian tamu."},
+    {q:"Untuk tamu tahunan Unfurnished, siapa yang membayar IPL, listrik, dan air?",opts:["Travelio","Owner terlebih dahulu","Tamu langsung ke Building Management","Dibagi antara Travelio dan tamu"],ans:2,exp:"Tamu tahunan membayar IPL, listrik, dan air langsung ke Building Management."},
+    {q:"Berapa penalty yang dikenakan jika owner Unfurnished tidak rutin membayar ke Building Management?",opts:["Penalty 3 malam","Penalty Rp 500.000","Kontrak dibatalkan","Tidak ada penalty"],ans:1,exp:"Pastikan owner rutin membayar agar terhindar dari penalty Rp 500.000 (berbeda dengan produk lain yang penalty 3 malam)."},
+    {q:"Untuk unit Studio dan 1BR Unfurnished, AC minimal wajib ada di mana?",opts:["Semua ruangan","Kamar utama dan ruang tamu","Kamar utama saja","Ruang tamu saja"],ans:2,exp:"Studio dan 1BR: AC minimal di kamar utama."},
+    {q:"Untuk unit 2BR Unfurnished, di mana saja AC minimal harus tersedia?",opts:["Semua kamar termasuk kamar kedua","Kamar utama dan ruang tamu (kamar kedua boleh exhaust fan/kipas angin)","Hanya kamar utama","Kamar utama, kamar kedua, dan ruang tamu semua wajib AC"],ans:1,exp:"2BR: AC minimal di kamar utama dan ruang tamu. Kamar kedua boleh ada exhaust fan/kipas angin."},
+    {q:"Untuk unit 3BR Unfurnished, di mana saja AC minimal harus tersedia?",opts:["Hanya kamar utama","Kamar utama dan ruang tamu","Kamar utama, kamar kedua, dan ruang tamu","Semua ruangan termasuk kamar mandi"],ans:2,exp:"3BR: AC minimal di kamar utama, kamar kedua, dan ruang tamu."},
+    {q:"Siapa yang bertanggung jawab atas structural defect pada unit Unfurnished?",opts:["Travelio","Tamu","Owner","Asuransi"],ans:2,exp:"Structural defect (kebocoran, jamur, dinding retak, dinding kotor) menjadi tanggung jawab owner."},
+    {q:"Dalam kondisi bagaimana unit harus diserahkan ke Travelio untuk produk Unfurnished?",opts:["Bisa kotor, akan dibersihkan Travelio","Unit sudah harus bersih ketika diserahterimakan","Travelio akan membersihkan setelah serah terima","Tidak ada syarat khusus"],ans:1,exp:"Unit sudah harus bersih ketika diserahterimakan ke Travelio."},
+    {q:"Untuk tamu bulanan Unfurnished, apa yang sudah termasuk dalam IPL/service charge di harga sewa?",opts:["Biaya layanan Travelio","Iuran Pengelolaan Lingkungan/service charge ke Building Management","Biaya pembersihan unit","Biaya laundry linen"],ans:1,exp:"IPL/service charge yang dibayarkan ke Building Management sudah termasuk dalam harga sewa bulanan."},
+    {q:"Berapa jumlah kunci dan akses yang wajib disiapkan untuk unit Unfurnished?",opts:["1 set","2 set","3 set","Tidak ada ketentuan"],ans:1,exp:"Kunci dan akses minimal 2 set/unit."},
+    {q:"Dokumen kepemilikan apa yang wajib disiapkan untuk unit Unfurnished?",opts:["Hanya KTP","Copy PPJB/AJB/sertifikat unit","IMB dan KTP","Hanya sertifikat unit"],ans:1,exp:"Owner wajib menyiapkan copy PPJB/AJB/sertifikat unit."},
+    {q:"Alat kebersihan apa saja yang wajib ada di unit Unfurnished?",opts:["Hanya sapu saja","Sapu pengki, ember, kain pel, sikat wc, kanebo, dan lampu 1 pcs","Vacuum cleaner dan mop","Tidak ada ketentuan alat kebersihan"],ans:1,exp:"Wajib ada: sapu pengki, ember, kain pel, sikat wc, kanebo, dan lampu 1 pcs."},
+    {q:"AC service pada unit Unfurnished dibebankan ke siapa dan seberapa sering?",opts:["Travelio menanggung sepenuhnya","Owner dicharge 1x per booking","Tamu yang membayar","Gratis untuk semua booking"],ans:1,exp:"AC Service based on request, dicharge ke owner 1x per booking untuk memastikan tidak ada kendala dengan AC."},
+    {q:"Asuransi Third Party Liability Unfurnished memberikan proteksi terhadap apa?",opts:["Kerusakan furniture","Gugatan dari pihak ketiga terkait keamanan dan keselamatan tamu di unit","Kebakaran dan banjir","Pencurian"],ans:1,exp:"Proteksi terhadap gugatan dari pihak ketiga terkait keamanan dan keselamatan tamu di unit."},
+    {q:"Pembayaran ke owner Unfurnished dilakukan berdasarkan tanggal apa?",opts:["Tanggal booking masuk","Tanggal check in tamu","Tanggal pembayaran tamu","Tanggal akhir bulan"],ans:1,exp:"Payment ke owner dilakukan setiap tanggal 10–15 di bulan berikutnya berdasarkan tanggal check in tamu."},
+    {q:"Apa yang terjadi jika tamu early check out pada produk Unfurnished?",opts:["Owner tidak mendapat kompensasi","Owner mendapat deposit jaminan sewa dan jaminan unit setelah dikurangi biaya-biaya dan komisi Travelio","Owner mendapat penuh nilai sewa","Travelio menanggung semua kerugian"],ans:1,exp:"Owner mendapat deposit jaminan sewa dan jaminan unit setelah dikurangi perbaikan/IPL listrik air, komisi Travelio, dan PPn."},
+    {q:"Di mana owner Unfurnished dapat melihat laporan pemesanan?",opts:["Email bulanan","Liopartner Apps","WhatsApp admin","Portal website owner"],ans:1,exp:"Setiap booking dapat dilihat melalui apps (Liopartner Apps)."},
+    {q:"Jika owner Unfurnished tidak merespons perbaikan yang dibutuhkan, apa yang Travelio lakukan?",opts:["Menunggu tanpa batas","Relokasi tamu atau perbaikan sesuai pertimbangan lapangan","Membatalkan semua booking","Melapor ke owner tertulis"],ans:1,exp:"Travelio akan relokasi tamu atau perbaikan sesuai pertimbangan lapangan."},
+    {q:"Apa yang harus dilakukan owner tamu bulanan Unfurnished terkait tagihan IPL listrik air?",opts:["Tidak perlu melakukan apapun","Membayar dulu ke Building Management dan upload invoice di Liopartner apps","Meminta tamu membayar langsung","Membayar langsung ke Travelio"],ans:1,exp:"Owner membayar dulu ke Building Management, upload invoice di Liopartner apps, Travelio menagih ke tenant."},
+    {q:"Apa saja channel distribusi pemasaran Unfurnished?",opts:["Hanya platform Travelio","OLX, Rumah123, dan beberapa channel Travelio network","Airbnb, Traveloka, Agoda","Hanya properti marketplace besar"],ans:1,exp:"Distribusi ke beberapa channel Travelio network termasuk OLX, Rumah123, dll."},
+    {q:"Apakah Travelio menyediakan laundry linen untuk unit Unfurnished?",opts:["Ya, gratis","Ya, ada biaya tambahan","Tidak, laundry linen tidak termasuk dalam paket Unfurnished","Hanya untuk tamu tahunan"],ans:2,exp:"Layanan Unfurnished tidak mencakup laundry linen seperti pada Furnished by Owner atau Semi Furnished."},
+    {q:"Berapa jumlah surat kuasa operasional bermaterai yang harus disiapkan owner Unfurnished?",opts:["1 pcs","2 pcs","3 pcs","5 pcs"],ans:2,exp:"Surat Kuasa Operasional bermaterai 3 pcs."},
+    {q:"Dynamic Pricing pada Unfurnished dipengaruhi oleh faktor apa saja?",opts:["Hanya musim saja","Clicks/Traffic, Occupancy, dan Seasonal Period","Harga kompetitor dan lokasi","Jumlah kamar dan fasilitas"],ans:1,exp:"Dynamic Pricing Yes: clicks/traffic, occupancy, seasonal period."},
+    {q:"Berapa batas maksimum harga tahunan terhadap harga bulanan pada Unfurnished?",opts:["8x","12x","10x","15x"],ans:2,exp:"Harga Yearly tidak dapat melebihi 10x harga Monthly."},
+    {q:"Apakah premi asuransi Unfurnished dipotong dari pendapatan owner?",opts:["Ya, di-autodebet dari pendapatan saat unit sudah tersewa","Tidak, dibayar terpisah oleh owner","Travelio yang menanggung","Dipotong dari deposit tamu"],ans:0,exp:"Premi asuransi akan di-autodebet jika unit sudah tersewa."},
+    {q:"Apa perbedaan utama asuransi Unfurnished dibanding Furnished/Semi Furnished?",opts:["Unfurnished lebih mahal","Unfurnished menggunakan Third Party Liability, bukan Property All Risk","Unfurnished tidak ada asuransi","Asuransi Unfurnished ditanggung Travelio"],ans:1,exp:"Unfurnished menggunakan asuransi Third Party Liability, sedangkan Furnished dan Semi Furnished menggunakan Property All Risk dan Public Liability."},
+    {q:"Apakah owner Unfurnished mendapat benefit free photoshoot dari processing fee?",opts:["Ya, termasuk view 360 derajat","Tidak, harus bayar terpisah","Hanya foto biasa bukan 360","Hanya untuk unit di atas 2BR"],ans:0,exp:"Processing fee Rp 500.000 sudah termasuk free photoshoot view 360 derajat."},
+    {q:"Lampu (1 pcs) termasuk dalam kelengkapan apa yang harus ada di unit Unfurnished?",opts:["Barang habis pakai tanggung jawab Travelio","Kelengkapan kebersihan yang disiapkan owner","Fasilitas standar dari Travelio","Tidak disebutkan dalam TnC"],ans:1,exp:"Lampu 1 pcs termasuk dalam kelengkapan kebersihan yang wajib ada di unit (disiapkan owner)."},
+    {q:"Jika tamu Unfurnished memilih pembayaran cicilan tahunan, apa yang terjadi pada pembayaran ke owner?",opts:["Owner hanya dapat pembayaran pertama","Owner mendapat installment fee tambahan di cicilan ke-2 hingga terakhir","Tidak ada perbedaan","Owner dapat semua di muka"],ans:1,exp:"Owner mendapat installment fee tambahan di installment ke-2 sampai terakhir."},
+    {q:"Apakah ada ketentuan kuota penggunaan pribadi unit untuk owner Unfurnished dalam TnC?",opts:["Ya, 18 hari per tahun","Ya, 5% dari masa kontrak","Tidak disebutkan dalam TnC Unfurnished","Ya, 36 hari selama kontrak"],ans:2,exp:"TnC Unfurnished tidak mencantumkan ketentuan kuota penggunaan pribadi owner."},
+    {q:"Apa syarat yang harus dipenuhi unit 2BR Unfurnished di kamar kedua jika tidak ada AC?",opts:["Tidak ada syarat khusus","Wajib ada exhaust fan atau kipas angin","Wajib ada ventilasi jendela besar","Tidak boleh digunakan tanpa AC"],ans:1,exp:"Kamar kedua 2BR boleh ada exhaust fan/kipas angin sebagai alternatif AC."},
+    {q:"Surat Kuasa Operasional pada Unfurnished kapan dimintakan kembali?",opts:["Setiap tahun secara rutin","Jika pada saat live sudah habis, akan dimintakan kembali untuk restock","Saat ganti tenant","Tidak pernah dimintakan kembali"],ans:1,exp:"Jika pada saat live sudah habis, akan dimintakan kembali untuk restock."},
+    {q:"Berapa total penalty yang harus dibayar jika owner Unfurnished memutus kontrak dengan booking berjalan senilai Rp 10.000.000?",opts:["Rp 10.000.000","Rp 1.000.000","Rp 16.000.000","Rp 15.000.000"],ans:2,exp:"Rp 1.000.000 + 150% × Rp 10.000.000 = Rp 1.000.000 + Rp 15.000.000 = Rp 16.000.000."},
+    {q:"Apakah owner PT untuk Unfurnished cukup menyiapkan KTP saja?",opts:["Ya, KTP direktur sudah cukup","Tidak, owner PT harus menyiapkan NPWP","Ya, KTP dan SIM","Cukup SIUP saja"],ans:1,exp:"Owner PT wajib menyiapkan NPWP (bukan KTP)."},
+    {q:"Apakah Travelio menyediakan amenities (shampoo, sabun, dll) untuk unit Unfurnished?",opts:["Ya, termasuk dalam processing fee","Tidak, amenities tidak termasuk dalam paket Unfurnished","Ya, tapi harus bayar terpisah","Hanya untuk tamu tahunan"],ans:1,exp:"Unfurnished tidak menyertakan benefit amenities dalam processing fee-nya, berbeda dengan Furnished by Owner."},
+    {q:"Apa yang dimaksud dengan 'structural defect' yang menjadi tanggung jawab owner Unfurnished?",opts:["Kerusakan AC dan elektronik","Kebocoran, jamur, dinding retak, dinding kotor","Kerusakan furniture","Kerusakan akibat bencana alam"],ans:1,exp:"Structural defect yang menjadi tanggung jawab owner meliputi kebocoran, jamur, dinding retak, dan dinding kotor."},
+  ]
+};
+
+// ==================== STATE ====================
+let sessions = JSON.parse(localStorage.getItem('travelio_scores') || '[]');
+let playerName = '';
+let activeProducts = [];
+let quizQuestions = [];
+let currentIdx = 0;
+let answers = {};
+let startTime = null;
+let timerInterval = null;
+let elapsed = 0;
+let currentProduct = '';
+let productOffsets = {};
+
+// ==================== INIT ====================
+renderScoreboard();
+
+// ==================== SCOREBOARD ====================
+function renderScoreboard() {
+  if(sessions.length === 0) {
+    document.getElementById('scoreboardSection').classList.add('hidden');
+    return;
+  }
+  document.getElementById('scoreboardSection').classList.remove('hidden');
+  const rows = document.getElementById('scoreRows');
+  const sorted = [...sessions].sort((a,b) => b.pct - a.pct).slice(0, 10);
+  rows.innerHTML = sorted.map((s, i) => {
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const pct = s.pct;
+    const g = gradeInfo(pct);
+    return `<div class="score-row">
+      <div class="rank ${rankClass}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="player-name">${esc(s.name)}</div>
+      <div class="score-cell sc-product" style="text-align:center;font-size:12px;color:var(--text3)">${s.products}</div>
+      <div class="score-cell highlight" style="text-align:center">${pct}%</div>
+      <div class="score-cell" style="text-align:center;color:var(--green)">${s.correct}/${s.total}</div>
+      <div class="score-cell" style="text-align:center"><span class="grade-badge ${g.cls}">${g.label}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ==================== START ====================
+function startQuiz() {
+  const name = document.getElementById('playerName').value.trim();
+  if(!name) { document.getElementById('playerName').focus(); document.getElementById('playerName').style.borderColor='#f85149'; return; }
+  document.getElementById('playerName').style.borderColor='';
+  playerName = name;
+
+  const chks = {
+    furnished: document.getElementById('chk-furnished').checked,
+    semi: document.getElementById('chk-semi').checked,
+    unfurnished: document.getElementById('chk-unfurnished').checked
+  };
+  activeProducts = Object.keys(chks).filter(k => chks[k]);
+  if(activeProducts.length === 0) { alert('Pilih minimal satu produk!'); return; }
+
+  quizQuestions = [];
+  productOffsets = {};
+  activeProducts.forEach(p => {
+    productOffsets[p] = quizQuestions.length;
+    const qs = [...QDB[p]];
+    // shuffle
+    for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]];}
+    qs.forEach(q => quizQuestions.push({...q, product: p}));
+  });
+
+  answers = {};
+  currentIdx = 0;
+  elapsed = 0;
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizContainer').classList.remove('hidden');
+
+  // product tabs
+  document.getElementById('productTabsSection').classList.remove('hidden');
+  renderProductTabs();
+
+  startTimer();
+  renderQuestion();
+}
+
+function renderProductTabs() {
+  const container = document.getElementById('productTabs');
+  container.innerHTML = activeProducts.map(p => {
+    const prod = PRODUCTS[p];
+    const qs = QDB[p];
+    const offset = productOffsets[p];
+    const answered = qs.map((_,i) => answers[offset+i]).filter(Boolean).length;
+    const pct = Math.round(answered/qs.length*100);
+    const isActive = currentIdx >= offset && currentIdx < offset + qs.length;
+    return `<div class="product-tab tab-${p} ${isActive?'active':''}" onclick="jumpToProduct('${p}')">
+      <div class="tab-label">${prod.short}</div>
+      <div class="tab-name">${prod.label}</div>
+      <div class="tab-progress">
+        <div class="tab-progress-bar"><div class="tab-progress-fill" style="width:${pct}%"></div></div>
+        <span class="tab-progress-text">${answered}/${qs.length}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function jumpToProduct(p) {
+  currentIdx = productOffsets[p];
+  renderQuestion();
+}
+
+// ==================== TIMER ====================
+function startTimer() {
+  startTime = Date.now() - elapsed*1000;
+  timerInterval = setInterval(() => {
+    elapsed = Math.floor((Date.now() - startTime)/1000);
+    const m = String(Math.floor(elapsed/60)).padStart(2,'0');
+    const s = String(elapsed%60).padStart(2,'0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${m}:${s}`;
+    el.className = 'timer-display' + (elapsed>1800?' urgent':'');
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+}
+
+// ==================== RENDER QUESTION ====================
+function renderQuestion() {
+  const q = quizQuestions[currentIdx];
+  currentProduct = q.product;
+  const prod = PRODUCTS[q.product];
+  const total = quizQuestions.length;
+  const answered = Object.keys(answers).length;
+  const correct = Object.values(answers).filter(a=>a.correct).length;
+  const wrong = answered - correct;
+  const skip = total - answered;
+
+  // product label
+  const lbl = document.getElementById('quizProductLabel');
+  lbl.textContent = prod.label;
+  lbl.style.color = prod.color;
+
+  // stats
+  document.getElementById('statC').textContent = correct;
+  document.getElementById('statW').textContent = wrong;
+  document.getElementById('statS').textContent = skip;
+
+  // progress
+  const pct = Math.round(answered/total*100);
+  const pf = document.getElementById('progressFill');
+  pf.style.width = pct + '%';
+  pf.style.background = prod.color;
+
+  // question
+  const offset = productOffsets[q.product];
+  const localIdx = currentIdx - offset;
+  document.getElementById('qNum').textContent = `${prod.short} · Soal ${localIdx+1} dari ${QDB[q.product].length}`;
+  document.getElementById('qText').textContent = q.q;
+
+  // options
+  const ans = answers[currentIdx];
+  const opts = document.getElementById('optionsEl');
+  opts.innerHTML = q.opts.map((o,i) => {
+    let cls = 'opt';
+    if(ans) {
+      if(i === q.ans) cls += ' reveal';
+      if(i === ans.chosen && !ans.correct) cls += ' wrong';
+      if(i === ans.chosen && ans.correct) cls += ' correct';
+    }
+    return `<button class="${cls}" ${ans?'disabled':''} onclick="answer(${i})">
+      <span class="opt-key">${String.fromCharCode(65+i)}</span>
+      <span class="opt-text">${o}</span>
+    </button>`;
+  }).join('');
+
+  // feedback
+  const fb = document.getElementById('feedbackBox');
+  if(ans) {
+    fb.className = 'feedback-box show ' + (ans.correct?'correct':'wrong');
+    fb.innerHTML = `<span class="feedback-icon">${ans.correct?'✓':'✗'}</span>${q.exp}`;
+  } else {
+    fb.className = 'feedback-box';
+    fb.innerHTML = '';
+  }
+
+  // nav buttons
+  document.getElementById('btnPrev').style.visibility = currentIdx > 0 ? 'visible' : 'hidden';
+  document.getElementById('btnSkip').classList.toggle('hidden', !!ans);
+
+  const allDone = Object.keys(answers).length >= total;
+  document.getElementById('btnNext').classList.toggle('hidden', !ans || currentIdx >= total-1);
+  document.getElementById('btnFinish').classList.toggle('hidden', !ans || currentIdx < total-1);
+
+  if(allDone && ans) {
+    document.getElementById('btnNext').classList.add('hidden');
+    document.getElementById('btnFinish').classList.remove('hidden');
+  }
+
+  // q-map
+  renderQMap();
+  renderProductTabs();
+}
+
+function renderQMap() {
+  const map = document.getElementById('qMap');
+  map.innerHTML = quizQuestions.map((q,i) => {
+    let cls = 'q-dot';
+    if(i===currentIdx) cls+=' cur';
+    else if(answers[i]) cls+=answers[i].correct?' ok':' err';
+    return `<button class="${cls}" onclick="gotoQ(${i})">${i+1}</button>`;
+  }).join('');
+}
+
+// ==================== ACTIONS ====================
+function answer(chosen) {
+  const q = quizQuestions[currentIdx];
+  answers[currentIdx] = { chosen, correct: chosen === q.ans };
+  renderQuestion();
+  // auto-advance after short delay if correct
+  if(chosen === q.ans) {
+    setTimeout(() => {
+      if(Object.keys(answers).length < quizQuestions.length) nextQ();
+    }, 900);
+  }
+}
+
+function nextQ() {
+  const total = quizQuestions.length;
+  for(let i=currentIdx+1;i<total;i++) { if(!answers[i]){ currentIdx=i; renderQuestion(); return; } }
+  for(let i=0;i<currentIdx;i++) { if(!answers[i]){ currentIdx=i; renderQuestion(); return; } }
+  renderQuestion();
+}
+
+function prevQ() {
+  if(currentIdx > 0) { currentIdx--; renderQuestion(); }
+}
+
+function skipQ() {
+  nextQ();
+}
+
+function gotoQ(i) { currentIdx=i; renderQuestion(); }
+
+// ==================== FINISH ====================
+function finishQuiz() {
+  stopTimer();
+  const total = quizQuestions.length;
+  const correct = Object.values(answers).filter(a=>a.correct).length;
+  const wrong = Object.values(answers).filter(a=>!a.correct).length;
+  const skip = total - Object.keys(answers).length;
+  const pct = Math.round(correct/total*100);
+  const g = gradeInfo(pct);
+  const mins = String(Math.floor(elapsed/60)).padStart(2,'0');
+  const secs = String(elapsed%60).padStart(2,'0');
+
+  // save score
+  sessions.push({
+    name: playerName,
+    pct,
+    correct,
+    total,
+    products: activeProducts.map(p=>PRODUCTS[p].short).join(', '),
+    time: `${mins}:${secs}`,
+    date: new Date().toLocaleDateString('id-ID')
+  });
+  try { localStorage.setItem('travelio_scores', JSON.stringify(sessions)); } catch(e){}
+
+  // hide q-area, show result
+  document.getElementById('questionArea').style.display='none';
+  document.getElementById('qMap').style.display='none';
+  document.querySelector('.quiz-actions').style.display='none';
+  document.querySelector('.quiz-top-bar').style.display='none';
+  document.querySelector('.progress-track').style.display='none';
+  document.getElementById('productTabsSection').classList.add('hidden');
+
+  const rs = document.getElementById('resultScreen');
+  rs.style.display='block';
+
+  document.getElementById('resPct').textContent = pct+'%';
+  document.getElementById('resPct').style.color = g.color;
+  document.getElementById('resGrade').textContent = g.label;
+  document.getElementById('resGrade').style.color = g.color;
+  document.getElementById('resMsg').textContent = g.msg;
+
+  document.getElementById('resStats').innerHTML = `
+    <div class="result-stat"><div class="result-stat-val" style="color:var(--green)">${correct}</div><div class="result-stat-lbl">Benar</div></div>
+    <div class="result-stat"><div class="result-stat-val" style="color:var(--red)">${wrong}</div><div class="result-stat-lbl">Salah</div></div>
+    <div class="result-stat"><div class="result-stat-val" style="color:var(--text3)">${skip}</div><div class="result-stat-lbl">Dilewati</div></div>
+    <div class="result-stat"><div class="result-stat-val" style="color:var(--text2)">${mins}:${secs}</div><div class="result-stat-lbl">Waktu</div></div>
+  `;
+}
+
+function reviewWrong() {
+  const wrongIdxs = Object.entries(answers).filter(([,a])=>!a.correct).map(([i])=>parseInt(i));
+  if(wrongIdxs.length===0) { alert('Tidak ada jawaban salah! Sempurna!'); return; }
+
+  // reset to full quiz view
+  document.getElementById('questionArea').style.display='block';
+  document.getElementById('qMap').style.display='flex';
+  document.querySelector('.quiz-actions').style.display='flex';
+  document.querySelector('.quiz-top-bar').style.display='flex';
+  document.querySelector('.progress-track').style.display='block';
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('productTabsSection').classList.remove('hidden');
+
+  currentIdx = wrongIdxs[0];
+  renderQuestion();
+  startTimer();
+}
+
+function retryQuiz() {
+  // reset all answers for current products
+  answers = {};
+  currentIdx = 0;
+  // re-shuffle
+  quizQuestions = [];
+  activeProducts.forEach(p => {
+    productOffsets[p] = quizQuestions.length;
+    const qs = [...QDB[p]];
+    for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]];}
+    qs.forEach(q => quizQuestions.push({...q, product: p}));
+  });
+  elapsed = 0;
+
+  document.getElementById('questionArea').style.display='block';
+  document.getElementById('qMap').style.display='flex';
+  document.querySelector('.quiz-actions').style.display='flex';
+  document.querySelector('.quiz-top-bar').style.display='flex';
+  document.querySelector('.progress-track').style.display='block';
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('productTabsSection').classList.remove('hidden');
+
+  startTimer();
+  renderQuestion();
+}
+
+function goHome() {
+  document.getElementById('quizContainer').classList.add('hidden');
+  document.getElementById('productTabsSection').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  document.getElementById('questionArea').style.display='block';
+  document.getElementById('qMap').style.display='flex';
+  document.querySelector('.quiz-actions').style.display='flex';
+  document.querySelector('.quiz-top-bar').style.display='flex';
+  document.querySelector('.progress-track').style.display='block';
+  document.getElementById('resultScreen').style.display='none';
+  renderScoreboard();
+  stopTimer();
+}
+
+// ==================== HELPERS ====================
+function gradeInfo(pct) {
+  if(pct>=90) return {label:'Expert', cls:'grade-expert', color:'#3fb950', msg:'Luar biasa! Kamu sangat menguasai produk ini.'};
+  if(pct>=75) return {label:'Proficient', cls:'grade-proficient', color:'#388bfd', msg:'Bagus! Pemahaman kamu solid, tinggal poles beberapa detail.'};
+  if(pct>=60) return {label:'Developing', cls:'grade-developing', color:'#d29922', msg:'Cukup baik, masih ada area yang perlu dipelajari lebih lanjut.'};
+  return {label:'Needs Review', cls:'grade-needs', color:'#f85149', msg:'Perlu belajar lebih dalam lagi untuk menguasai TnC produk ini.'};
+}
+</script>
+</body>
+</html>
